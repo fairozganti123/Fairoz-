@@ -1,0 +1,1456 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QuickToolX — Creator & Gamer Tool Hub</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- jsPDF for Image to PDF Converter -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <!-- QRCode.js for QR Code Generator -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <!-- Tailwind Custom Configuration -->
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            400: '#818cf8',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Subtle custom scrollbar for dark mode */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+        /* Toast animation */
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translate(-50%, 16px); }
+            to { opacity: 1; transform: translate(-50%, 0); }
+        }
+        .toast-enter { animation: slideUpFade 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        /* Custom Range Slider */
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: #6366f1;
+            cursor: pointer;
+            border: 2px solid #e0e7ff;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col selection:bg-indigo-500/30 selection:text-indigo-200">
+
+    <!-- Subtle Ambient Background Gradients -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute -top-40 -left-40 w-96 h-96 bg-indigo-600/15 rounded-full blur-3xl"></div>
+        <div class="absolute top-1/3 -right-40 w-96 h-96 bg-fuchsia-600/10 rounded-full blur-3xl"></div>
+        <div class="absolute bottom-0 left-1/3 w-96 h-96 bg-cyan-600/10 rounded-full blur-3xl"></div>
+    </div>
+
+    <!-- Top Navigation Bar -->
+    <header class="sticky top-0 z-40 border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- Brand Logo -->
+            <a href="#" onclick="switchTab('fonts'); return false;" class="flex items-center gap-2.5 group">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 via-violet-500 to-fuchsia-500 flex items-center justify-center shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                    </svg>
+                </div>
+                <div>
+                    <span class="text-lg font-extrabold tracking-tight bg-gradient-to-r from-white via-slate-200 to-indigo-300 bg-clip-text text-transparent">QuickToolX</span>
+                    <span class="hidden sm:inline-block ml-2 text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">Free Hub</span>
+                </div>
+            </a>
+
+            <!-- Desktop Quick Tool Pills -->
+            <nav class="hidden md:flex items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+            <!-- Desktop Quick Tool Pills (Hidden on smaller screens, scrollable bar below handles all 9) -->
+            <div class="hidden lg:flex items-center gap-1.5 text-xs text-slate-400">
+                <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300 font-medium">9 Free Tools</span>
+                <span class="px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300 font-medium">No Sign-Up</span>
+            </div>
+
+            <!-- Action Badge -->
+            <div class="flex items-center gap-2">
+                <span class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-full">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    100% Free &amp; Private
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- TOP AD / SPONSOR BANNER SLOT (Google AdSense / Affiliate Ready) -->
+        <div class="mb-6 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 p-3 sm:p-4 text-center relative overflow-hidden">
+            <div class="flex flex-col sm:flex-row items-center justify-between gap-3 max-w-4xl mx-auto">
+                <div class="flex items-center gap-2.5 text-left">
+                    <span class="shrink-0 text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">Ad Slot 728×90</span>
+                    <p class="text-xs sm:text-sm text-slate-300">
+                        <strong class="text-white">Sponsor / AdSense Banner Slot</strong> — Paste your Google AdSense unit code or affiliate offer link here.
+                    </p>
+                </div>
+                <button onclick="openInfoModal('ads')" class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/30 transition-colors">
+                    How to Monetize →
+                </button>
+            </div>
+        </div>
+
+        <!-- Hero Compact Heading -->
+        <div class="text-center max-w-2xl mx-auto mb-6">
+            <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white mb-2">
+                Creator &amp; Gamer <span class="bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">Tool Hub</span>
+            </h1>
+            <p class="text-sm sm:text-base text-slate-400">
+                9 fast, browser-based utilities for YouTubers, Instagram Creators, and Gamers. Zero sign-ups, zero server uploads.
+            </p>
+        </div>
+
+        <!-- Unified 9-Tool Responsive Switcher -->
+        <div class="mb-6">
+            <div class="flex flex-wrap justify-center gap-2 p-2 rounded-2xl bg-slate-900/80 border border-slate-800/90 backdrop-blur-sm">
+                <button data-tab="fonts" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>✨</span> Stylish Names</button>
+                <button data-tab="tags" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>🔥</span> Viral Tags</button>
+                <button data-tab="compressor" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>🖼️</span> Image Compressor</button>
+                <button data-tab="counter" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>📊</span> Word Counter</button>
+                <button data-tab="pdf" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>📄</span> Image to PDF</button>
+                <button data-tab="qr" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>📱</span> QR Generator</button>
+                <button data-tab="thumbnail" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>🎨</span> YT Thumbnail</button>
+                <button data-tab="tts" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>🔊</span> Text to Voice</button>
+                <button data-tab="age" class="nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5"><span>🎂</span> Age Calculator</button>
+            </div>
+        </div>
+
+        <!-- TOOL 1: STYLISH NAME & BIO GENERATOR -->
+        <section id="tool-fonts" class="tool-panel">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-indigo-950/20 to-slate-900">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2">
+                                <span>✨</span> Stylish Name &amp; Bio Generator
+                            </h2>
+                            <p class="text-xs sm:text-sm text-slate-400">Type any nickname, Free Fire IGN, YouTube handle, or bio text for instant Unicode styles.</p>
+                        </div>
+                        <button onclick="document.getElementById('fontInput').value='QuickToolX'; renderStylishFonts();" class="self-start sm:self-auto text-xs font-medium text-indigo-400 hover:text-indigo-300 underline underline-offset-4">
+                            Reset Sample
+                        </button>
+                    </div>
+                    <div class="relative">
+                        <input id="fontInput" type="text" value="QuickToolX" placeholder="Type your name, clan, or bio here..."
+                            class="w-full px-4 py-3.5 pr-12 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-base sm:text-lg font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all">
+                        <button onclick="document.getElementById('fontInput').value=''; renderStylishFonts(); document.getElementById('fontInput').focus();"
+                            title="Clear text"
+                            class="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+                <!-- Generated Styles Grid -->
+                <div id="fontsOutput" class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-3.5"></div>
+            </div>
+        </section>
+
+        <!-- TOOL 2: VIRAL TAG & HASHTAG GENERATOR -->
+        <section id="tool-tags" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-fuchsia-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>🔥</span> Viral Tag &amp; Hashtag Generator
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400 mb-4">Generate high-reach hashtags, SEO tags, and scroll-stopping hooks tailored for your platform.</p>
+
+                    <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+                        <div class="md:col-span-6">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Keyword / Topic</label>
+                            <input id="tagKeyword" type="text" value="Free Fire" placeholder="e.g., Free Fire, funny monkey, fitness, tech"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                        </div>
+                        <div class="md:col-span-3">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Platform</label>
+                            <select id="tagPlatform"
+                                class="w-full px-3.5 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all">
+                                <option value="youtube">YouTube Shorts</option>
+                                <option value="instagram">Instagram Reels</option>
+                                <option value="tiktok">TikTok</option>
+                            </select>
+                        </div>
+                        <div class="md:col-span-3 flex items-end">
+                            <button onclick="generateTags()"
+                                class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition-all active:scale-[0.98]">
+                                Generate Viral Pack
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tag Results -->
+                <div class="p-5 sm:p-6 space-y-6">
+                    <!-- Hashtags Box -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <h3 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-indigo-400"></span> High-Reach Hashtags
+                            </h3>
+                            <button onclick="copyElementText('hashtagsOutput', 'All hashtags copied!')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/20 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600/35 transition-colors">
+                                Copy All Hashtags
+                            </button>
+                        </div>
+                        <div id="hashtagsOutput" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-indigo-300 font-mono text-xs sm:text-sm leading-relaxed select-all"></div>
+                    </div>
+
+                    <!-- SEO Tags Box -->
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <h3 class="text-sm font-semibold text-slate-200 flex items-center gap-2">
+                                <span class="w-2 h-2 rounded-full bg-emerald-400"></span> SEO Video Tags (Comma-Separated)
+                            </h3>
+                            <button onclick="copyElementText('seoTagsOutput', 'All SEO tags copied!')"
+                                class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600/20 text-emerald-300 border border-emerald-500/30 hover:bg-emerald-600/35 transition-colors">
+                                Copy All Tags
+                            </button>
+                        </div>
+                        <div id="seoTagsOutput" class="p-4 rounded-xl bg-slate-950 border border-slate-800 text-emerald-300 font-mono text-xs sm:text-sm leading-relaxed select-all"></div>
+                    </div>
+
+                    <!-- 5 Hook / Title Formulas -->
+                    <div>
+                        <h3 class="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-fuchsia-400"></span> 5 Catchy Hook &amp; Title Formulas
+                        </h3>
+                        <div id="hooksOutput" class="space-y-2.5"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 3: BROWSER IMAGE COMPRESSOR & RESIZER -->
+        <section id="tool-compressor" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-cyan-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>🖼️</span> Browser Image Compressor &amp; Resizer
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Shrink JPG, PNG, or WebP images locally via HTML5 Canvas. Your images never leave your device.</p>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-6">
+                    <!-- Upload Dropzone -->
+                    <label id="dropZone" for="imageUpload" class="flex flex-col items-center justify-center w-full p-8 sm:p-10 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/60 hover:border-indigo-500 hover:bg-indigo-950/10 cursor-pointer transition-all text-center">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mb-3">
+                            <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/>
+                            </svg>
+                        </div>
+                        <p class="text-sm font-semibold text-white mb-1">Click to upload an image or drag &amp; drop</p>
+                        <p class="text-xs text-slate-400">Supports JPG, PNG, WebP • 100% Client-Side</p>
+                        <input id="imageUpload" type="file" accept="image/png, image/jpeg, image/webp" class="hidden">
+                    </label>
+
+                    <!-- Controls & Live Preview -->
+                    <div id="compressorWorkspace" class="hidden space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <div>
+                                <div class="flex justify-between text-xs font-medium mb-2">
+                                    <span class="text-slate-400">Compression Quality</span>
+                                    <span id="qualityVal" class="text-indigo-400 font-mono">75%</span>
+                                </div>
+                                <input id="qualitySlider" type="range" min="10" max="100" value="75" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Max Width (optional px)</label>
+                                <input id="maxWidthInput" type="number" placeholder="Original width" min="100" max="5000"
+                                    class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Output Format</label>
+                                <select id="outputFormat" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="image/jpeg">JPEG (Smallest size)</option>
+                                    <option value="image/webp">WebP (Best web quality)</option>
+                                    <option value="image/png">PNG (Lossless)</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- Stats Bar -->
+                        <div class="grid grid-cols-3 gap-3 text-center">
+                            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Original</p>
+                                <p id="origSize" class="text-sm sm:text-lg font-bold text-white font-mono">—</p>
+                            </div>
+                            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Compressed</p>
+                                <p id="compSize" class="text-sm sm:text-lg font-bold text-emerald-400 font-mono">—</p>
+                            </div>
+                            <div class="p-3 sm:p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-[11px] uppercase tracking-wider text-slate-400 mb-1">Saved</p>
+                                <p id="savedPercent" class="text-sm sm:text-lg font-bold text-indigo-400 font-mono">—</p>
+                            </div>
+                        </div>
+
+                        <!-- Live Image Preview -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="rounded-xl bg-slate-950 border border-slate-800 p-3">
+                                <p class="text-xs font-medium text-slate-400 mb-2">Compressed Preview <span id="compDims" class="font-mono text-slate-500"></span></p>
+                                <div class="aspect-video flex items-center justify-center bg-slate-900 rounded-lg overflow-hidden">
+                                    <img id="previewImg" alt="Compressed preview" class="max-h-full max-w-full object-contain">
+                                </div>
+                            </div>
+                            <div class="flex flex-col justify-center gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                                <p class="text-sm text-slate-300">Your image is compressed and ready for YouTube thumbnails, blog posts, or fast social uploads.</p>
+                                <button id="downloadBtn" onclick="downloadCompressed()"
+                                    class="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-semibold text-sm shadow-lg shadow-emerald-500/20 transition-all active:scale-[0.98] flex items-center justify-center gap-2">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Download Compressed Image
+                                </button>
+                                <button onclick="resetCompressor()" class="w-full py-2.5 px-4 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold transition-colors">
+                                    Upload Another Image
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 4: WORD, CHARACTER & BIO COUNTER -->
+        <section id="tool-counter" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-emerald-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>📊</span> Word, Character &amp; Bio Counter
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Real-time character &amp; word counter with platform limits for YouTube, Instagram, TikTok, and X.</p>
+                </div>
+
+                <div class="p-5 sm:p-6 space-y-5">
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Words</p>
+                            <p id="statWords" class="text-2xl font-extrabold text-white font-mono mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Characters</p>
+                            <p id="statChars" class="text-2xl font-extrabold text-indigo-400 font-mono mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">No Spaces</p>
+                            <p id="statNoSpaces" class="text-2xl font-extrabold text-fuchsia-400 font-mono mt-1">0</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Reading Time</p>
+                            <p id="statReadTime" class="text-2xl font-extrabold text-emerald-400 font-mono mt-1">0s</p>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Buttons -->
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="transformText('upper')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">UPPERCASE</button>
+                        <button onclick="transformText('lower')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">lowercase</button>
+                        <button onclick="transformText('title')" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition-colors">Title Case</button>
+                        <button onclick="copyElementText('counterInput', 'Text copied to clipboard!', true)" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-indigo-600/20 hover:bg-indigo-600/35 text-indigo-300 border border-indigo-500/30 transition-colors">Copy Text</button>
+                        <button onclick="document.getElementById('counterInput').value=''; updateCounter();" class="px-3.5 py-2 rounded-lg text-xs font-semibold bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 border border-rose-500/25 transition-colors ml-auto">Clear</button>
+                    </div>
+
+                    <!-- Textarea -->
+                    <textarea id="counterInput" rows="6" placeholder="Paste your YouTube title, Instagram bio, script, or tweet here..."
+                        class="w-full p-4 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm sm:text-base leading-relaxed focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all resize-y"></textarea>
+
+                    <!-- Platform Limit Bars -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3" id="platformLimits"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 5: IMAGE TO PDF CONVERTER -->
+        <section id="tool-pdf" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-rose-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>📄</span> Image to PDF Converter
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Combine multiple JPG, PNG, or WebP images into a single downloadable PDF locally in your browser.</p>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5">
+                    <label for="pdfImagesInput" class="flex flex-col items-center justify-center w-full p-7 rounded-2xl border-2 border-dashed border-slate-700 bg-slate-950/60 hover:border-indigo-500 hover:bg-indigo-950/10 cursor-pointer transition-all text-center">
+                        <div class="w-11 h-11 rounded-xl bg-rose-500/15 border border-rose-500/30 flex items-center justify-center mb-2.5">
+                            <svg class="w-5 h-5 text-rose-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                        </div>
+                        <p class="text-sm font-semibold text-white">Click to add images (multiple allowed)</p>
+                        <p class="text-xs text-slate-400 mt-1">JPG, PNG, WebP • Reorder or remove before exporting</p>
+                        <input id="pdfImagesInput" type="file" accept="image/*" multiple class="hidden">
+                    </label>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Page Size</label>
+                            <select id="pdfPageSize" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="a4">A4 (210 × 297 mm)</option>
+                                <option value="letter">US Letter (8.5 × 11 in)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Orientation</label>
+                            <select id="pdfOrientation" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="portrait">Portrait</option>
+                                <option value="landscape">Landscape</option>
+                            </select>
+                        </div>
+                        <div class="flex items-end">
+                            <button onclick="generatePDF()" class="w-full py-2.5 px-4 rounded-lg bg-gradient-to-r from-rose-600 to-indigo-600 hover:from-rose-500 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg shadow-rose-500/20 transition-all active:scale-[0.98]">
+                                Generate &amp; Download PDF
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="pdfPreviewList" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3"></div>
+                    <p id="pdfEmptyHint" class="text-center text-xs text-slate-500 py-4">No images added yet. Upload one or more images above to build your PDF.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 6: QR CODE GENERATOR -->
+        <section id="tool-qr" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-violet-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>📱</span> QR Code Generator
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Create custom QR codes for URLs, plain text, or Wi-Fi networks with instant PNG download.</p>
+                </div>
+                <div class="p-5 sm:p-6 grid grid-cols-1 md:grid-cols-12 gap-6 items-start">
+                    <div class="md:col-span-7 space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">QR Type</label>
+                            <select id="qrType" onchange="toggleQrFields()" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                <option value="url">URL / Website Link</option>
+                                <option value="text">Plain Text / Message</option>
+                                <option value="wifi">Wi-Fi Network</option>
+                            </select>
+                        </div>
+                        <div id="qrTextFields">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Content (URL or Text)</label>
+                            <input id="qrContent" type="text" value="https://quicktoolx.example.com" placeholder="Enter URL or text..."
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div id="qrWifiFields" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Wi-Fi Name (SSID)</label>
+                                <input id="qrSsid" type="text" placeholder="MyHomeWiFi" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Password</label>
+                                <input id="qrPass" type="text" placeholder="password123" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </div>
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Encryption</label>
+                                <select id="qrEnc" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="WPA">WPA / WPA2</option>
+                                    <option value="WEP">WEP</option>
+                                    <option value="nopass">None (Open)</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-3 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Size (px)</label>
+                                <select id="qrSize" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+                                    <option value="200">200×200</option>
+                                    <option value="260" selected>260×260</option>
+                                    <option value="320">320×320</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Color</label>
+                                <input id="qrColorDark" type="color" value="#0f172a" class="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Background</label>
+                                <input id="qrColorLight" type="color" value="#ffffff" class="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            </div>
+                        </div>
+                        <button onclick="generateQR()" class="w-full py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-semibold text-sm shadow-lg shadow-indigo-500/25 transition-all">
+                            Generate QR Code
+                        </button>
+                    </div>
+                    <div class="md:col-span-5 flex flex-col items-center justify-center p-6 rounded-2xl bg-slate-950 border border-slate-800">
+                        <div id="qrCanvasWrap" class="p-4 bg-white rounded-xl shadow-lg mb-4 flex items-center justify-center min-h-[220px]"></div>
+                        <button onclick="downloadQR()" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition-colors">
+                            Download QR as PNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 7: YOUTUBE THUMBNAIL MAKER (1280x720) -->
+        <section id="tool-thumbnail" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-amber-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>🎨</span> YouTube Thumbnail Maker (1280×720)
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Upload a background or pick a gradient, add bold stroked text &amp; badges, and download a crisp 720p PNG.</p>
+                </div>
+                <div class="p-5 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+                    <!-- Controls -->
+                    <div class="lg:col-span-4 space-y-4">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Background Image (optional)</label>
+                            <input id="thumbBgInput" type="file" accept="image/*" class="w-full text-xs text-slate-400 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-600/20 file:text-indigo-300 hover:file:bg-indigo-600/30 cursor-pointer">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Gradient Preset</label>
+                            <select id="thumbGradient" onchange="drawThumbnail()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+                                <option value="sunset">Gaming Fire (Red → Orange)</option>
+                                <option value="neon">Cyber Neon (Indigo → Purple → Pink)</option>
+                                <option value="ocean">Electric Blue (Cyan → Blue)</option>
+                                <option value="dark">Pro Dark (Slate → Black)</option>
+                                <option value="emerald">Money Green (Emerald → Teal)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Headline Text</label>
+                            <input id="thumbText" type="text" value="ZERO TO $1000!" oninput="drawThumbnail()"
+                                class="w-full px-3.5 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Text Color</label>
+                                <input id="thumbTextColor" type="color" value="#facc15" oninput="drawThumbnail()" class="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1.5">Stroke Color</label>
+                                <input id="thumbStrokeColor" type="color" value="#000000" oninput="drawThumbnail()" class="w-full h-9 rounded-lg bg-slate-950 border border-slate-700 cursor-pointer">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Font Size: <span id="thumbSizeVal">120</span>px</label>
+                                <input id="thumbFontSize" type="range" min="48" max="200" value="120" oninput="drawThumbnail()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-medium text-slate-400 mb-1">Vertical Pos: <span id="thumbYVal">50</span>%</label>
+                                <input id="thumbPosY" type="range" min="15" max="85" value="50" oninput="drawThumbnail()" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Corner Badge / Sticker</label>
+                            <select id="thumbBadge" onchange="drawThumbnail()" class="w-full px-3 py-2 rounded-lg bg-slate-950 border border-slate-700 text-white text-sm">
+                                <option value="">None</option>
+                                <option value="🔥 VIRAL">🔥 VIRAL</option>
+                                <option value="😱 OMG!" selected>😱 OMG!</option>
+                                <option value="NEW 2026">NEW 2026</option>
+                                <option value="100% FREE">100% FREE</option>
+                                <option value="LIVE">🔴 LIVE</option>
+                            </select>
+                        </div>
+                        <button onclick="downloadThumbnail()" class="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-rose-600 hover:from-amber-400 hover:to-rose-500 text-white font-semibold text-sm shadow-lg transition-all">
+                            Download Thumbnail (1280×720 PNG)
+                        </button>
+                    </div>
+                    <!-- Live Canvas Preview -->
+                    <div class="lg:col-span-8 flex flex-col justify-center">
+                        <div class="rounded-xl overflow-hidden border border-slate-700 bg-slate-950 shadow-2xl">
+                            <canvas id="thumbCanvas" width="1280" height="720" class="w-full h-auto block"></canvas>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-2 text-center">Live 16:9 HD preview (1280 × 720 pixels)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 8: TEXT TO VOICE CONVERTER -->
+        <section id="tool-tts" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-sky-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>🔊</span> Text to Voice Converter
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Turn scripts, notes, or captions into speech using your browser's built-in Web Speech API (100% free).</p>
+                </div>
+                <div class="p-5 sm:p-6 space-y-5">
+                    <textarea id="ttsText" rows="5" placeholder="Type or paste any text to hear it spoken aloud..."
+                        class="w-full p-4 rounded-xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-indigo-500">Welcome to QuickToolX! Build your creator empire with zero investment using our free browser tools.</textarea>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 p-4 rounded-xl bg-slate-950 border border-slate-800">
+                        <div>
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Voice</label>
+                            <select id="ttsVoice" class="w-full px-3 py-2 rounded-lg bg-slate-900 border border-slate-700 text-white text-sm"></select>
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-slate-400">Speed (Rate)</span>
+                                <span id="ttsRateVal" class="text-indigo-400 font-mono">1.0x</span>
+                            </div>
+                            <input id="ttsRate" type="range" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('ttsRateVal').textContent=this.value+'x'" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-medium mb-1.5">
+                                <span class="text-slate-400">Pitch</span>
+                                <span id="ttsPitchVal" class="text-indigo-400 font-mono">1.0</span>
+                            </div>
+                            <input id="ttsPitch" type="range" min="0.5" max="2" step="0.1" value="1" oninput="document.getElementById('ttsPitchVal').textContent=this.value" class="w-full h-2 bg-slate-800 rounded-lg appearance-none cursor-pointer">
+                        </div>
+                    </div>
+
+                    <div class="flex flex-wrap gap-2.5">
+                        <button onclick="ttsPlay()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-sm transition-colors">▶ Play</button>
+                        <button onclick="ttsPause()" class="px-5 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/30 font-semibold text-sm transition-colors">⏸ Pause</button>
+                        <button onclick="ttsResume()" class="px-5 py-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 font-semibold text-sm transition-colors">⏯ Resume</button>
+                        <button onclick="ttsStop()" class="px-5 py-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-semibold text-sm transition-colors">⏹ Stop</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TOOL 9: AGE CALCULATOR -->
+        <section id="tool-age" class="tool-panel hidden">
+            <div class="rounded-2xl bg-slate-900/80 border border-slate-800 shadow-2xl shadow-black/40 overflow-hidden">
+                <div class="p-5 sm:p-6 border-b border-slate-800/80 bg-gradient-to-r from-slate-900 via-teal-950/20 to-slate-900">
+                    <h2 class="text-lg sm:text-xl font-bold text-white flex items-center gap-2 mb-1">
+                        <span>🎂</span> Age Calculator
+                    </h2>
+                    <p class="text-xs sm:text-sm text-slate-400">Calculate your exact age in years, months, days, total weeks/hours lived, and a live countdown to your next birthday.</p>
+                </div>
+                <div class="p-5 sm:p-6 space-y-6">
+                    <div class="flex flex-col sm:flex-row gap-3 items-end max-w-lg">
+                        <div class="flex-1 w-full">
+                            <label class="block text-xs font-medium text-slate-400 mb-1.5">Select Your Date of Birth</label>
+                            <input id="dobInput" type="date" value="2005-01-01"
+                                class="w-full px-4 py-3 rounded-xl bg-slate-950 border border-slate-700 text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </div>
+                        <button onclick="calculateAge()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-teal-500 to-indigo-600 hover:from-teal-400 hover:to-indigo-500 text-white font-semibold text-sm shadow-lg transition-all">
+                            Calculate Age
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Years</p>
+                            <p id="ageYears" class="text-4xl font-extrabold text-indigo-400 font-mono">—</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Months</p>
+                            <p id="ageMonths" class="text-4xl font-extrabold text-fuchsia-400 font-mono">—</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-950 border border-slate-800 text-center">
+                            <p class="text-xs uppercase tracking-wider text-slate-400 mb-1">Days</p>
+                            <p id="ageDays" class="text-4xl font-extrabold text-emerald-400 font-mono">—</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Total Weeks</p>
+                            <p id="ageWeeks" class="text-lg font-bold text-white font-mono mt-1">—</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Total Days</p>
+                            <p id="ageTotalDays" class="text-lg font-bold text-white font-mono mt-1">—</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-slate-800">
+                            <p class="text-xs text-slate-400">Total Hours</p>
+                            <p id="ageHours" class="text-lg font-bold text-white font-mono mt-1">—</p>
+                        </div>
+                        <div class="p-4 rounded-xl bg-slate-950 border border-indigo-500/40 bg-indigo-950/20">
+                            <p class="text-xs text-indigo-300">Next Birthday In</p>
+                            <p id="ageNextBday" class="text-lg font-bold text-indigo-300 font-mono mt-1">—</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BELOW-TOOL AD / AFFILIATE BANNER SLOT -->
+        <div class="mt-8 rounded-2xl border border-dashed border-slate-700/80 bg-slate-900/50 p-5 sm:p-6 text-center">
+            <span class="inline-block text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700 mb-2">Below-Tool Ad / Affiliate Slot</span>
+            <h3 class="text-sm sm:text-base font-bold text-white mb-1">Recommended Creator Gear &amp; Monetization Slot</h3>
+            <p class="text-xs sm:text-sm text-slate-400 max-w-xl mx-auto mb-3">
+                Replace this block with a Google AdSense Responsive Display Ad or your affiliate links (e.g., editing apps, gaming mics, hosting, or digital prompt packs).
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-2 text-xs">
+                <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Google AdSense Ready</span>
+                <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Affiliate Link Ready</span>
+                <span class="px-3 py-1 rounded-full bg-slate-800 text-slate-300 border border-slate-700">Zero Backend Cost</span>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer (AdSense Approval Ready Links) -->
+    <footer class="border-t border-slate-800/80 bg-slate-950/90 mt-8">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+            <div class="flex items-center gap-2 text-sm text-slate-400">
+                <span class="font-bold text-white">QuickToolX</span>
+                <span>•</span>
+                <span>© 2026 All rights reserved.</span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-4 text-xs sm:text-sm text-slate-400">
+                <button onclick="openInfoModal('about')" class="hover:text-white transition-colors">About</button>
+                <button onclick="openInfoModal('privacy')" class="hover:text-white transition-colors">Privacy Policy</button>
+                <button onclick="openInfoModal('terms')" class="hover:text-white transition-colors">Terms of Service</button>
+                <button onclick="openInfoModal('contact')" class="hover:text-white transition-colors">Contact</button>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification Container -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 hidden">
+        <div class="toast-enter flex items-center gap-2 px-4 py-2.5 rounded-full bg-emerald-500 text-slate-950 font-semibold text-sm shadow-xl shadow-emerald-500/25">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            <span id="toastMsg">Copied!</span>
+        </div>
+    </div>
+
+    <!-- Simple Info Modal (Privacy / Terms / About / Contact / Ads) -->
+    <div id="infoModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/70 backdrop-blur-sm p-4" onclick="if(event.target===this) closeInfoModal()">
+        <div class="w-full max-w-md rounded-2xl bg-slate-900 border border-slate-700 p-6 shadow-2xl">
+            <div class="flex items-center justify-between mb-3">
+                <h3 id="modalTitle" class="text-lg font-bold text-white">Title</h3>
+                <button onclick="closeInfoModal()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+            <p id="modalBody" class="text-sm text-slate-300 leading-relaxed mb-5"></p>
+            <button onclick="closeInfoModal()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold transition-colors">Close</button>
+        </div>
+    </div>
+
+    <!-- Application Logic -->
+    <script>
+        /* =========================================================
+           1. GLOBAL HELPERS: TABS, COPY TOAST & MODAL
+        ========================================================= */
+        let toastTimer = null;
+        function showToast(msg = 'Copied to clipboard!') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMsg');
+            toastMsg.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('hidden'), 2200);
+        }
+
+        // Reliable clipboard copy compatible with iframes
+        function copyText(text, successMsg = 'Copied!') {
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                document.execCommand('copy');
+                document.body.removeChild(ta);
+                showToast(successMsg);
+            } catch (err) {
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(text).then(() => showToast(successMsg));
+                }
+            }
+        }
+
+        function copyElementText(id, msg, isInput = false) {
+            const el = document.getElementById(id);
+            const val = isInput ? el.value : el.innerText;
+            if (!val.trim()) return showToast('Nothing to copy!');
+            copyText(val, msg);
+        }
+
+        function switchTab(tabId) {
+            document.querySelectorAll('.tool-panel').forEach(p => p.classList.add('hidden'));
+            const activePanel = document.getElementById(`tool-${tabId}`);
+            if (activePanel) activePanel.classList.remove('hidden');
+
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                if (btn.dataset.tab === tabId) {
+                    btn.className = 'nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 text-white shadow-md shadow-indigo-500/25 transition-all flex items-center gap-1.5';
+                } else {
+                    btn.className = 'nav-btn px-3 py-2 rounded-xl text-xs sm:text-sm font-medium text-slate-400 hover:text-white hover:bg-slate-800/80 transition-all flex items-center gap-1.5';
+                }
+            });
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(btn => {
+            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Info Modal for Footer Links & Monetization Info
+        const modalContent = {
+            ads: {
+                title: 'How to Monetize QuickToolX',
+                body: 'To earn money at ₹0 investment: (1) Host this single index.html file on GitHub Pages, Netlify, or Vercel for free. (2) Replace the two dashed Ad Slot boxes with Google AdSense display units or affiliate links. (3) Drive free traffic using YouTube Shorts & Instagram Reels showing the tools in action!'
+            },
+            about: {
+                title: 'About QuickToolX',
+                body: 'QuickToolX is a free, privacy-first multi-tool hub built for content creators, gamers, and social media marketers. Every tool runs 100% inside your browser so your files and text stay completely private.'
+            },
+            privacy: {
+                title: 'Privacy Policy',
+                body: 'QuickToolX does not collect, store, or upload your text or images to any external server. All image compression and text generation happen locally on your device. Third-party ad networks (like Google AdSense) may use cookies to serve relevant ads.'
+            },
+            terms: {
+                title: 'Terms of Service',
+                body: 'By using QuickToolX, you agree to use the free browser utilities responsibly and in compliance with the guidelines of platforms like YouTube, Instagram, TikTok, and Free Fire.'
+            },
+            contact: {
+                title: 'Contact Us',
+                body: 'For sponsorships, ad inquiries, or tool suggestions, replace this placeholder with your business email (e.g., hello@yourdomain.com) or a link to your Instagram/Telegram.'
+            }
+        };
+
+        function openInfoModal(key) {
+            const data = modalContent[key];
+            if (!data) return;
+            document.getElementById('modalTitle').textContent = data.title;
+            document.getElementById('modalBody').textContent = data.body;
+            const modal = document.getElementById('infoModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeInfoModal() {
+            const modal = document.getElementById('infoModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        /* =========================================================
+           2. TOOL 1: STYLISH NAME & BIO GENERATOR (14 Unicode Styles)
+        ========================================================= */
+        function mapChars(text, mapFn) {
+            return Array.from(text).map(ch => mapFn(ch)).join('');
+        }
+
+        function shiftAlphabet(text, upperStart, lowerStart, digitStart = null) {
+            return mapChars(text, ch => {
+                const code = ch.charCodeAt(0);
+                if (code >= 65 && code <= 90) return String.fromCodePoint(upperStart + (code - 65));
+                if (code >= 97 && code <= 122) return String.fromCodePoint(lowerStart + (code - 97));
+                if (digitStart !== null && code >= 48 && code <= 57) return String.fromCodePoint(digitStart + (code - 48));
+                return ch;
+            });
+        }
+
+        const smallCapsMap = {
+            a:'ᴀ',b:'ʙ',c:'ᴄ',d:'ᴅ',e:'ᴇ',f:'ꜰ',g:'ɢ',h:'ʜ',i:'ɪ',j:'ᴊ',k:'ᴋ',l:'ʟ',m:'ᴍ',
+            n:'ɴ',o:'ᴏ',p:'ᴘ',q:'ǫ',r:'ʀ',s:'s',t:'ᴛ',u:'ᴜ',v:'ᴠ',w:'ᴡ',x:'x',y:'ʏ',z:'ᴢ'
+        };
+
+        const stylishGenerators = [
+            { label: 'Free Fire King', fn: t => `꧁༒${shiftAlphabet(t, 0x1D56C, 0x1D586)}༒꧂` },
+            { label: 'Crown Boss 亗', fn: t => `亗 ${shiftAlphabet(t, 0x1D400, 0x1D41A, 0x1D7CE)} 亗` },
+            { label: 'Bold Serif', fn: t => shiftAlphabet(t, 0x1D400, 0x1D41A, 0x1D7CE) },
+            { label: 'Bold Sans', fn: t => shiftAlphabet(t, 0x1D5D4, 0x1D5EE, 0x1D7EC) },
+            { label: 'Bold Italic', fn: t => shiftAlphabet(t, 0x1D468, 0x1D482) },
+            { label: 'Cursive Script', fn: t => shiftAlphabet(t, 0x1D4D0, 0x1D4EA) },
+            { label: 'Gothic Fraktur', fn: t => shiftAlphabet(t, 0x1D56C, 0x1D586) },
+            { label: 'Double Struck', fn: t => shiftAlphabet(t, 0x1D538, 0x1D552, 0x1D7D8) },
+            { label: 'Small Caps', fn: t => mapChars(t.toLowerCase(), c => smallCapsMap[c] || c) },
+            { label: 'Monospace', fn: t => shiftAlphabet(t, 0x1D670, 0x1D68A, 0x1D7F6) },
+            { label: 'Bubble Circle', fn: t => mapChars(t, c => {
+                const code = c.charCodeAt(0);
+                if (code >= 65 && code <= 90) return String.fromCodePoint(0x24B6 + (code - 65));
+                if (code >= 97 && code <= 122) return String.fromCodePoint(0x24D0 + (code - 97));
+                return c;
+            })},
+            { label: 'Dark Boxed', fn: t => mapChars(t.toUpperCase(), c => {
+                const code = c.charCodeAt(0);
+                if (code >= 65 && code <= 90) return String.fromCodePoint(0x1F170 + (code - 65));
+                return c;
+            })},
+            { label: 'Spaced Aesthetic', fn: t => Array.from(t).join(' ') },
+            { label: 'Winged Gamer', fn: t => `༺✧${t}✧༻` },
+        ];
+
+        function renderStylishFonts() {
+            const raw = document.getElementById('fontInput').value.trim() || 'QuickToolX';
+            const container = document.getElementById('fontsOutput');
+            container.innerHTML = '';
+
+            stylishGenerators.forEach(item => {
+                const result = item.fn(raw);
+                const card = document.createElement('div');
+                card.className = 'flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-indigo-500/50 transition-all group';
+                card.innerHTML = `
+                    <div class="min-w-0">
+                        <p class="text-[11px] font-medium uppercase tracking-wider text-slate-500 mb-0.5">${item.label}</p>
+                        <p class="text-sm sm:text-base text-white truncate select-all">${result}</p>
+                    </div>
+                    <button class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600/15 text-indigo-300 border border-indigo-500/30 hover:bg-indigo-600 hover:text-white transition-all active:scale-95">
+                        Copy
+                    </button>
+                `;
+                card.querySelector('button').addEventListener('click', () => copyText(result, `Copied ${item.label}!`));
+                container.appendChild(card);
+            });
+        }
+        document.getElementById('fontInput').addEventListener('input', renderStylishFonts);
+
+        /* =========================================================
+           3. TOOL 2: VIRAL TAG & HASHTAG GENERATOR
+        ========================================================= */
+        function generateTags() {
+            const rawTopic = document.getElementById('tagKeyword').value.trim() || 'gaming';
+            const platform = document.getElementById('tagPlatform').value;
+            const cleanTag = rawTopic.toLowerCase().replace(/[^a-z0-9]/g, '');
+            const words = rawTopic.toLowerCase().split(/\s+/).filter(Boolean);
+
+            const platformTags = {
+                youtube: ['#shorts', '#youtubeshorts', '#viralshorts', '#trending', '#ytshorts', '#subscribe'],
+                instagram: ['#reels', '#reelsinstagram', '#explorepage', '#viralreels', '#trendingreels', '#instadaily'],
+                tiktok: ['#fyp', '#foryou', '#foryoupage', '#viral', '#tiktoktrending', '#xyzbca']
+            };
+
+            const hashtags = [
+                `#${cleanTag}`,
+                `#${cleanTag}lover`,
+                `#${cleanTag}clips`,
+                `#${cleanTag}tips`,
+                `#${cleanTag}community`,
+                ...words.filter(w => w !== cleanTag && w.length > 2).map(w => `#${w}`),
+                ...platformTags[platform],
+                '#viralcontent', '#creator', '#dailyupload'
+            ];
+
+            const uniqueHashtags = [...new Set(hashtags)].slice(0, 18);
+            document.getElementById('hashtagsOutput').textContent = uniqueHashtags.join(' ');
+
+            const seoTags = [
+                rawTopic,
+                `${rawTopic} shorts`,
+                `${rawTopic} tips and tricks`,
+                `best ${rawTopic} moments`,
+                `${rawTopic} viral video`,
+                `how to improve ${rawTopic}`,
+                `${rawTopic} 2026`,
+                `trending ${rawTopic}`,
+                `${platform} ${rawTopic}`
+            ];
+            document.getElementById('seoTagsOutput').textContent = seoTags.join(', ');
+
+            const hooks = [
+                `99% of people get ${rawTopic} completely wrong! 🤯`,
+                `Wait till the end for this insane ${rawTopic} moment... 🔥`,
+                `I tried the secret ${rawTopic} trick for 24 hours!`,
+                `Stop scrolling if you love ${rawTopic}! 👇`,
+                `3 ${rawTopic} hacks nobody talks about in 2026`
+            ];
+
+            const hooksEl = document.getElementById('hooksOutput');
+            hooksEl.innerHTML = '';
+            hooks.forEach(hook => {
+                const row = document.createElement('div');
+                row.className = 'flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-950 border border-slate-800 hover:border-fuchsia-500/40 transition-colors';
+                row.innerHTML = `
+                    <p class="text-sm text-slate-200">${hook}</p>
+                    <button class="shrink-0 px-3 py-1.5 rounded-lg text-xs font-semibold bg-fuchsia-600/15 text-fuchsia-300 border border-fuchsia-500/30 hover:bg-fuchsia-600 hover:text-white transition-all">Copy</button>
+                `;
+                row.querySelector('button').addEventListener('click', () => copyText(hook, 'Hook copied!'));
+                hooksEl.appendChild(row);
+            });
+        }
+
+        /* =========================================================
+           4. TOOL 3: BROWSER IMAGE COMPRESSOR & RESIZER
+        ========================================================= */
+        let currentImageObj = null;
+        let currentFileSize = 0;
+        let currentFileName = 'compressed-image';
+        let compressedBlob = null;
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 B';
+            const k = 1024;
+            const sizes = ['B', 'KB', 'MB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function handleImageFile(file) {
+            if (!file || !file.type.startsWith('image/')) return showToast('Please upload a valid image.');
+            currentFileSize = file.size;
+            currentFileName = file.name.replace(/\.[^/.]+$/, '');
+
+            const reader = new FileReader();
+            reader.onload = e => {
+                const img = new Image();
+                img.onload = () => {
+                    currentImageObj = img;
+                    document.getElementById('dropZone').classList.add('hidden');
+                    document.getElementById('compressorWorkspace').classList.remove('hidden');
+                    document.getElementById('origSize').textContent = formatBytes(currentFileSize);
+                    compressImage();
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function compressImage() {
+            if (!currentImageObj) return;
+            const quality = parseInt(document.getElementById('qualitySlider').value, 10) / 100;
+            const maxWidth = parseInt(document.getElementById('maxWidthInput').value, 10) || currentImageObj.width;
+            const format = document.getElementById('outputFormat').value;
+
+            document.getElementById('qualityVal').textContent = Math.round(quality * 100) + '%';
+
+            let targetW = currentImageObj.width;
+            let targetH = currentImageObj.height;
+            if (targetW > maxWidth) {
+                targetH = Math.round((targetH * maxWidth) / targetW);
+                targetW = maxWidth;
+            }
+
+            const canvas = document.createElement('canvas');
+            canvas.width = targetW;
+            canvas.height = targetH;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(currentImageObj, 0, 0, targetW, targetH);
+
+            canvas.toBlob(blob => {
+                if (!blob) return;
+                compressedBlob = blob;
+                const url = URL.createObjectURL(blob);
+                document.getElementById('previewImg').src = url;
+                document.getElementById('compSize').textContent = formatBytes(blob.size);
+                document.getElementById('compDims').textContent = `(${targetW}×${targetH})`;
+                const saved = ((currentFileSize - blob.size) / currentFileSize) * 100;
+                const savedEl = document.getElementById('savedPercent');
+                savedEl.textContent = saved >= 0 ? `-${saved.toFixed(1)}%` : `+${Math.abs(saved).toFixed(1)}%`;
+                savedEl.className = saved >= 0 ? 'text-sm sm:text-lg font-bold text-indigo-400 font-mono' : 'text-sm sm:text-lg font-bold text-amber-400 font-mono';
+            }, format, quality);
+        }
+
+        function downloadCompressed() {
+            if (!compressedBlob) return;
+            const format = document.getElementById('outputFormat').value;
+            const ext = format.split('/')[1] === 'jpeg' ? 'jpg' : format.split('/')[1];
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(compressedBlob);
+            link.download = `${currentFileName}-quicktoolx.${ext}`;
+            link.click();
+            showToast('Image downloaded!');
+        }
+
+        function resetCompressor() {
+            currentImageObj = null;
+            compressedBlob = null;
+            document.getElementById('imageUpload').value = '';
+            document.getElementById('dropZone').classList.remove('hidden');
+            document.getElementById('compressorWorkspace').classList.add('hidden');
+        }
+
+        document.getElementById('imageUpload').addEventListener('change', e => handleImageFile(e.target.files[0]));
+        document.getElementById('qualitySlider').addEventListener('input', compressImage);
+        document.getElementById('maxWidthInput').addEventListener('input', compressImage);
+        document.getElementById('outputFormat').addEventListener('change', compressImage);
+
+        // Drag & drop events
+        const dropZone = document.getElementById('dropZone');
+        dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('border-indigo-500'); });
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('border-indigo-500'));
+        dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            dropZone.classList.remove('border-indigo-500');
+            if (e.dataTransfer.files.length) handleImageFile(e.dataTransfer.files[0]);
+        });
+
+        /* =========================================================
+           5. TOOL 4: WORD, CHARACTER & BIO COUNTER
+        ========================================================= */
+        const platforms = [
+            { name: 'YouTube Title', limit: 100 },
+            { name: 'Instagram Bio', limit: 150 },
+            { name: 'TikTok Bio', limit: 80 },
+            { name: 'X / Twitter Post', limit: 280 },
+        ];
+
+        function updateCounter() {
+            const text = document.getElementById('counterInput').value;
+            const chars = text.length;
+            const noSpaces = text.replace(/\s+/g, '').length;
+            const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+            const seconds = Math.ceil((words / 200) * 60);
+
+            document.getElementById('statWords').textContent = words;
+            document.getElementById('statChars').textContent = chars;
+            document.getElementById('statNoSpaces').textContent = noSpaces;
+            document.getElementById('statReadTime').textContent = seconds < 60 ? `${seconds}s` : `${Math.ceil(seconds / 60)}m`;
+
+            const limitsEl = document.getElementById('platformLimits');
+            limitsEl.innerHTML = '';
+            platforms.forEach(p => {
+                const pct = Math.min((chars / p.limit) * 100, 100);
+                const over = chars > p.limit;
+                const barColor = over ? 'bg-rose-500' : pct > 80 ? 'bg-amber-400' : 'bg-emerald-500';
+                const card = document.createElement('div');
+                card.className = 'p-3.5 rounded-xl bg-slate-950 border border-slate-800';
+                card.innerHTML = `
+                    <div class="flex justify-between text-xs mb-1.5">
+                        <span class="font-medium text-slate-300">${p.name}</span>
+                        <span class="font-mono ${over ? 'text-rose-400 font-bold' : 'text-slate-400'}">${chars}/${p.limit}</span>
+                    </div>
+                    <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                        <div class="h-full ${barColor} transition-all duration-200" style="width:${pct}%"></div>
+                    </div>
+                `;
+                limitsEl.appendChild(card);
+            });
+        }
+
+        function transformText(mode) {
+            const el = document.getElementById('counterInput');
+            if (mode === 'upper') el.value = el.value.toUpperCase();
+            if (mode === 'lower') el.value = el.value.toLowerCase();
+            if (mode === 'title') el.value = el.value.replace(/\w\S*/g, w => w.charAt(0).toUpperCase() + w.slice(1).toLowerCase());
+            updateCounter();
+        }
+        document.getElementById('counterInput').addEventListener('input', updateCounter);
+
+        /* =========================================================
+           6. TOOL 5: IMAGE TO PDF CONVERTER (jsPDF)
+        ========================================================= */
+        let pdfImages = [];
+        document.getElementById('pdfImagesInput').addEventListener('change', e => {
+            const files = Array.from(e.target.files || []);
+            files.forEach(file => {
+                if (!file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = ev => {
+                    pdfImages.push({ name: file.name, dataUrl: ev.target.result });
+                    renderPdfList();
+                };
+                reader.readAsDataURL(file);
+            });
+            e.target.value = '';
+        });
+
+        function renderPdfList() {
+            const list = document.getElementById('pdfPreviewList');
+            const hint = document.getElementById('pdfEmptyHint');
+            list.innerHTML = '';
+            hint.classList.toggle('hidden', pdfImages.length > 0);
+            pdfImages.forEach((img, idx) => {
+                const card = document.createElement('div');
+                card.className = 'rounded-xl bg-slate-950 border border-slate-800 p-2 flex flex-col gap-2';
+                card.innerHTML = `
+                    <div class="aspect-square bg-slate-900 rounded-lg overflow-hidden flex items-center justify-center">
+                        <img src="${img.dataUrl}" class="max-w-full max-h-full object-contain" alt="Page ${idx+1}">
+                    </div>
+                    <div class="flex items-center justify-between gap-1 text-xs">
+                        <span class="text-slate-400 truncate font-mono">#${idx+1}</span>
+                        <div class="flex gap-1">
+                            <button onclick="movePdfImg(${idx}, -1)" title="Move left" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">←</button>
+                            <button onclick="movePdfImg(${idx}, 1)" title="Move right" class="px-1.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-slate-300">→</button>
+                            <button onclick="removePdfImg(${idx})" title="Remove" class="px-1.5 py-1 rounded bg-rose-500/20 hover:bg-rose-500/40 text-rose-300">✕</button>
+                        </div>
+                    </div>
+                `;
+                list.appendChild(card);
+            });
+        }
+
+        function movePdfImg(idx, dir) {
+            const target = idx + dir;
+            if (target < 0 || target >= pdfImages.length) return;
+            [pdfImages[idx], pdfImages[target]] = [pdfImages[target], pdfImages[idx]];
+            renderPdfList();
+        }
+
+        function removePdfImg(idx) {
+            pdfImages.splice(idx, 1);
+            renderPdfList();
+        }
+
+        function generatePDF() {
+            if (!pdfImages.length) return showToast('Please add at least one image!');
+            const { jsPDF } = window.jspdf;
+            const format = document.getElementById('pdfPageSize').value;
+            const orientation = document.getElementById('pdfOrientation').value;
+            const doc = new jsPDF({ orientation, unit: 'mm', format });
+            const pageW = doc.internal.pageSize.getWidth();
+            const pageH = doc.internal.pageSize.getHeight();
+            const margin = 10;
+
+            let processed = 0;
+            pdfImages.forEach((item, index) => {
+                const img = new Image();
+                img.onload = () => {
+                    if (index > 0) doc.addPage();
+                    const maxW = pageW - margin * 2;
+                    const maxH = pageH - margin * 2;
+                    const ratio = Math.min(maxW / img.width, maxH / img.height);
+                    const w = img.width * ratio;
+                    const h = img.height * ratio;
+                    const x = (pageW - w) / 2;
+                    const y = (pageH - h) / 2;
+                    doc.addImage(item.dataUrl, 'JPEG', x, y, w, h);
+                    processed++;
+                    if (processed === pdfImages.length) {
+                        doc.save('quicktoolx-images.pdf');
+                        showToast('PDF downloaded successfully!');
+                    }
+                };
+                img.src = item.dataUrl;
+            });
+        }
+
+        /* =========================================================
+           7. TOOL 6: QR CODE GENERATOR (QRCode.js)
+        ========================================================= */
+        function toggleQrFields() {
+            const isWifi = document.getElementById('qrType').value === 'wifi';
+            document.getElementById('qrTextFields').classList.toggle('hidden', isWifi);
+            document.getElementById('qrWifiFields').classList.toggle('hidden', !isWifi);
+        }
+
+        function generateQR() {
+            const type = document.getElementById('qrType').value;
+            let text = '';
+            if (type === 'wifi') {
+                const ssid = document.getElementById('qrSsid').value.trim();
+                const pass = document.getElementById('qrPass').value.trim();
+                const enc = document.getElementById('qrEnc').value;
+                text = `WIFI:T:${enc};S:${ssid};P:${pass};;`;
+            } else {
+                text = document.getElementById('qrContent').value.trim() || 'https://quicktoolx.example.com';
+            }
+            const size = parseInt(document.getElementById('qrSize').value, 10);
+            const colorDark = document.getElementById('qrColorDark').value;
+            const colorLight = document.getElementById('qrColorLight').value;
+
+            const wrap = document.getElementById('qrCanvasWrap');
+            wrap.innerHTML = '';
+            new QRCode(wrap, { text, width: size, height: size, colorDark, colorLight, correctLevel: QRCode.CorrectLevel.H });
+        }
+
+        function downloadQR() {
+            const wrap = document.getElementById('qrCanvasWrap');
+            const canvas = wrap.querySelector('canvas');
+            const img = wrap.querySelector('img');
+            const url = canvas ? canvas.toDataURL('image/png') : (img ? img.src : null);
+            if (!url) return showToast('Generate a QR code first!');
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'quicktoolx-qr.png';
+            a.click();
+            showToast('QR code downloaded!');
+        }
+
+        /* =========================================================
+           8. TOOL 7: YOUTUBE THUMBNAIL MAKER (1280x720)
+        ========================================================= */
+        let thumbBgImage = null;
+        document.getElementById('thumbBgInput').addEventListener('change', e => {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => { thumbBgImage = img; drawThumbnail(); };
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function drawThumbnail() {
+            const canvas = document.getElementById('thumbCanvas');
+            const ctx = canvas.getContext('2d');
+            const W = canvas.width, H = canvas.height;
+            ctx.clearRect(0, 0, W, H);
+
+            if (thumbBgImage) {
+                const scale = Math.max(W / thumbBgImage.width, H / thumbBgImage.height);
+                const w = thumbBgImage.width * scale;
+                const h = thumbBgImage.height * scale;
+                ctx.drawImage(thumbBgImage, (W - w) / 2, (H - h) / 2, w, h);
+                ctx.fillStyle = 'rgba(0,0,0,0.28)';
+                ctx.fillRect(0, 0, W, H);
+            } else {
+                const preset = document.getElementById('thumbGradient').value;
+                const grad = ctx.createLinearGradient(0, 0, W, H);
+                if (preset === 'sunset') { grad.addColorStop(0, '#991b1b'); grad.addColorStop(1, '#ea580c'); }
+                else if (preset === 'neon') { grad.addColorStop(0, '#312e81'); grad.addColorStop(0.5, '#7e22ce'); grad.addColorStop(1, '#db2777'); }
+                else if (preset === 'ocean') { grad.addColorStop(0, '#0891b2'); grad.addColorStop(1, '#1d4ed8'); }
+                else if (preset === 'emerald') { grad.addColorStop(0, '#065f46'); grad.addColorStop(1, '#0d9488'); }
+                else { grad.addColorStop(0, '#1e293b'); grad.addColorStop(1, '#020617'); }
+                ctx.fillStyle = grad;
+                ctx.fillRect(0, 0, W, H);
+            }
+
+            // Headline Text
+            const text = document.getElementById('thumbText').value || '';
+            const fontSize = parseInt(document.getElementById('thumbFontSize').value, 10);
+            const posY = parseInt(document.getElementById('thumbPosY').value, 10);
+            document.getElementById('thumbSizeVal').textContent = fontSize;
+            document.getElementById('thumbYVal').textContent = posY;
+
+            ctx.font = `900 ${fontSize}px Inter, Impact, sans-serif`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = Math.max(8, fontSize * 0.14);
+            ctx.strokeStyle = document.getElementById('thumbStrokeColor').value;
+            ctx.fillStyle = document.getElementById('thumbTextColor').value;
+            ctx.strokeText(text, W / 2, (H * posY) / 100, W - 80);
+            ctx.fillText(text, W / 2, (H * posY) / 100, W - 80);
+
+            // Corner Badge
+            const badge = document.getElementById('thumbBadge').value;
+            if (badge) {
+                ctx.save();
+                ctx.font = '800 38px Inter, sans-serif';
+                const metrics = ctx.measureText(badge);
+                const bw = metrics.width + 48;
+                const bh = 68;
+                const bx = W - bw - 40;
+                const by = 40;
+                ctx.fillStyle = '#e11d48';
+                ctx.beginPath();
+                ctx.roundRect(bx, by, bw, bh, 16);
+                ctx.fill();
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = '#ffffff';
+                ctx.stroke();
+                ctx.fillStyle = '#ffffff';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(badge, bx + bw / 2, by + bh / 2 + 2);
+                ctx.restore();
+            }
+        }
+
+        function downloadThumbnail() {
+            const canvas = document.getElementById('thumbCanvas');
+            const a = document.createElement('a');
+            a.href = canvas.toDataURL('image/png');
+            a.download = 'quicktoolx-thumbnail-1280x720.png';
+            a.click();
+            showToast('Thumbnail downloaded!');
+        }
+
+        /* =========================================================
+           9. TOOL 8: TEXT TO VOICE CONVERTER (Web Speech API)
+        ========================================================= */
+        let ttsVoices = [];
+        function populateVoices() {
+            if (!('speechSynthesis' in window)) return;
+            ttsVoices = window.speechSynthesis.getVoices();
+            const sel = document.getElementById('ttsVoice');
+            if (!sel) return;
+            sel.innerHTML = '';
+            ttsVoices.forEach((v, i) => {
+                const opt = document.createElement('option');
+                opt.value = i;
+                opt.textContent = `${v.name} (${v.lang})`;
+                sel.appendChild(opt);
+            });
+        }
+        if ('speechSynthesis' in window) {
+            populateVoices();
+            window.speechSynthesis.onvoiceschanged = populateVoices;
+        }
+
+        function ttsPlay() {
+            if (!('speechSynthesis' in window)) return showToast('Speech synthesis not supported in this browser.');
+            window.speechSynthesis.cancel();
+            const text = document.getElementById('ttsText').value.trim();
+            if (!text) return showToast('Enter some text first!');
+            const utter = new SpeechSynthesisUtterance(text);
+            const idx = document.getElementById('ttsVoice').value;
+            if (ttsVoices[idx]) utter.voice = ttsVoices[idx];
+            utter.rate = parseFloat(document.getElementById('ttsRate').value);
+            utter.pitch = parseFloat(document.getElementById('ttsPitch').value);
+            window.speechSynthesis.speak(utter);
+        }
+        function ttsPause() { if ('speechSynthesis' in window) window.speechSynthesis.pause(); }
+        function ttsResume() { if ('speechSynthesis' in window) window.speechSynthesis.resume(); }
+        function ttsStop() { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); }
+
+        /* =========================================================
+           10. TOOL 9: AGE CALCULATOR
+        ========================================================= */
+        function calculateAge() {
+            const val = document.getElementById('dobInput').value;
+            if (!val) return showToast('Please select a date of birth!');
+            const dob = new Date(val + 'T00:00:00');
+            const now = new Date();
+            if (dob > now) return showToast('Date of birth cannot be in the future!');
+
+            let years = now.getFullYear() - dob.getFullYear();
+            let months = now.getMonth() - dob.getMonth();
+            let days = now.getDate() - dob.getDate();
+
+            if (days < 0) {
+                months--;
+                const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+                days += prevMonth.getDate();
+            }
+            if (months < 0) {
+                years--;
+                months += 12;
+            }
+
+            const diffMs = now - dob;
+            const totalDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
+            const totalWeeks = Math.floor(totalDays / 7);
+            const totalHours = Math.floor(diffMs / (1000 * 60 * 60));
+
+            const nextBday = new Date(now.getFullYear(), dob.getMonth(), dob.getDate());
+            if (nextBday < now) nextBday.setFullYear(now.getFullYear() + 1);
+            const daysToNext = Math.ceil((nextBday - now) / (1000 * 60 * 60 * 24));
+
+            document.getElementById('ageYears').textContent = years;
+            document.getElementById('ageMonths').textContent = months;
+            document.getElementById('ageDays').textContent = days;
+            document.getElementById('ageWeeks').textContent = totalWeeks.toLocaleString();
+            document.getElementById('ageTotalDays').textContent = totalDays.toLocaleString();
+            document.getElementById('ageHours').textContent = totalHours.toLocaleString();
+            document.getElementById('ageNextBday').textContent = `${daysToNext} days`;
+        }
+
+        /* =========================================================
+           11. INITIALIZE APP
+        ========================================================= */
+        window.onload = function () {
+            switchTab('fonts');
+            renderStylishFonts();
+            generateTags();
+            updateCounter();
+            generateQR();
+            drawThumbnail();
+            calculateAge();
+        };
+    </script>
+</body>
+</html>
